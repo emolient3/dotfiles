@@ -32,10 +32,28 @@
 | `bat` | resaltado de sintaxis |
 | `chafa` | Renderizado de imágenes en terminal |
 
-### ✏️ Editor
+### ✏️ Editor (config en `nvim/`)
 | Paquete | Descripción |
 |---|---|
 | `neovim` | Editor de texto modal |
+| [`LazyVim`](https://lazyvim.org) | Distro de configuración para Neovim |
+
+La configuración de Neovim vive en [`nvim/`](./nvim) y se enlaza con:
+
+```bash
+ln -s ~/dotfiles/nvim ~/.config/nvim
+```
+
+- Los plugins se sincronizan vía [`lazy-lock.json`](./nvim/lazy-lock.json) con `:Lazy sync`.
+- Los LSP/linters se instalan con Mason según `nvim/lua/config/` (usa `:MasonInstallAll`).
+
+---
+
+## 🔗 Symlinks
+
+| Origen | Destino |
+|---|---|
+| `~/dotfiles/nvim` | `~/.config/nvim` |
 
 ### 🔤 Fuentes
 | Paquete | Descripción |
