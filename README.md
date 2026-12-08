@@ -1,10 +1,30 @@
-# # 🌙 Dotfiles
-
-	ᕕ(╭ರ╭ ͟ʖ╮•́)⊃¤=(————-
+# 🌙 Dotfiles
 
 ![Hyprland](https://img.shields.io/badge/Hyprland-58E1FF?style=for-the-badge&logo=hyprland&logoColor=black)
 ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1793D1?style=for-the-badge&logo=arch-linux&logoColor=white)
+![WSL](https://img.shields.io/badge/WSL-Ubuntu-E95420?style=for-the-badge&logo=windows&logoColor=white)
 ![Neovim](https://img.shields.io/badge/Neovim-57A143?style=for-the-badge&logo=neovim&logoColor=white)
+
+---
+
+## 🖥️ Plataformas soportadas
+
+Este repositorio mantiene **dos versiones** de las configuraciones que dependen del sistema operativo:
+
+| Plataforma | Sufijo | Máquinas |
+|---|---|---|
+| **Arch Linux** | *(sin sufijo)* | Desktop |
+| **WSL** | `-wsl` | PC y laptop |
+
+| Archivo | Arch/Linux | WSL |
+|---|---|---|
+| Shell zsh | `.zshrc` | `.zshrc-wsl` |
+| File manager lf | `lf/lfrc` | `lf/lfrc-wsl` |
+
+- **`.zshrc`** → Powerlevel10k, kitty, hyprland, VPN (tun\*), spicetify, cargo, nvm.
+- **`.zshrc-wsl`** → Powerlevel10k, `eza`, autosuggestions, navegación con fzf, PATH para WSL.
+- **`lf/lfrc`** → atajos de Arch: kitty, `ctpv`, `zen`, `mpv`, `kitten icat`.
+- **`lf/lfrc-wsl`** → atajos para moverte por **Windows** (`/mnt/c/Users/...`), `fzf-preview`, `nvim`, copiar/cortar/pegar.
 
 ---
 
@@ -51,9 +71,29 @@ ln -s ~/dotfiles/nvim ~/.config/nvim
 
 ## 🔗 Symlinks
 
+### Arch Linux / Desktop
+
+```bash
+ln -sf ~/dotfiles/nvim ~/.config/nvim
+ln -sf ~/dotfiles/.zshrc ~/.zshrc
+ln -sf ~/dotfiles/lf/lfrc ~/.config/lf/lfrc
+```
+
+### WSL (PC y laptop)
+
+```bash
+ln -sf ~/dotfiles/nvim ~/.config/nvim
+ln -sf ~/dotfiles/.zshrc-wsl ~/.zshrc
+ln -sf ~/dotfiles/lf/lfrc-wsl ~/.config/lf/lfrc
+```
+
 | Origen | Destino |
 |---|---|
 | `~/dotfiles/nvim` | `~/.config/nvim` |
+| `~/dotfiles/.zshrc` | `~/.zshrc` *(Arch)* |
+| `~/dotfiles/.zshrc-wsl` | `~/.zshrc` *(WSL)* |
+| `~/dotfiles/lf/lfrc` | `~/.config/lf/lfrc` *(Arch)* |
+| `~/dotfiles/lf/lfrc-wsl` | `~/.config/lf/lfrc` *(WSL)* |
 
 ### 🔤 Fuentes
 | Paquete | Descripción |
