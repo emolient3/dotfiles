@@ -1,0 +1,70 @@
+# ============================================================================
+#  .zshrc — WSL (PC y laptop) · adaptado desde el repo dotfiles (Arch)
+#  Fuente de verdad: ~/dotfiles/.zshrc
+# ============================================================================
+
+# ---- Powerlevel10k: instant prompt (solo si p10k está instalado) ----
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+# ---- Oh My Zsh ----
+export ZSH="$HOME/.oh-my-zsh"
+export VIRTUAL_ENV_DISABLE_PROMPT=0
+ZSH_THEME="powerlevel10k/powerlevel10k"
+
+# ---- Plugins (git) ----
+# zsh-autosuggestions está como paquete del sistema y se carga abajo.
+# (zsh-syntax-highlighting NO está instalado en esta WSL; en Arch sí.
+#  Instalar con: sudo apt install zsh-syntax-highlighting)
+plugins=(git)
+
+source $ZSH/oh-my-zsh.sh
+
+# zsh-autosuggestions: cargado desde el paquete del sistema
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# Silenciar warning de Instant Prompt de p10k
+typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
+
+# To customize prompt, run `p10k configure` o edita ~/.p10k.zsh
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# ---- Búsqueda de directorios con fzf (z) ----
+# Usa el script del repo: ~/.local/bin/fzf_dirs.sh
+alias z="source $HOME/.local/bin/fzf_dirs.sh"
+
+# ---- Colores globales de fzf (igual que Arch) ----
+export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --color=fg:#c5c8c6,hl:#81a2be,fg+:#f8f8f2,bg+:#282a36,hl+:#8be9fd,info:#bd93f9,prompt:#50fa7b,pointer:#ff79c6,marker:#ffb86c,spinner:#ff5555"
+
+# ---- lf: configuración para moverte por Windows (NO TOCAR) ----
+# La config está en ~/.config/lf/lfrc
+lfcd() {
+    tmp="$(mktemp)"
+    command lf -last-dir-path="$tmp" "$@"
+    if [ -f "$tmp" ]; then
+        dir="$(cat "$tmp")"
+        rm -f "$tmp"
+        if [ -d "$dir" ] && [ "$dir" != "$(pwd)" ]; then
+            cd "$dir"
+        fi
+    fi
+}
+alias lf='lfcd'
+
+# ---- Alias de eza (agrupar directorios primero, como Arch) ----
+alias ls='eza --icons --group-directories-first'
+alias ll='eza -l --icons --group-directories-first --color=always'
+alias la='eza -la --icons --group-directories-first --color=always'
+alias fd=fdfind
+
+# ---- Aceptar autosugestión con espacio ----
+bindkey '^ ' autosuggest-accept
+bindkey '^@' autosuggest-accept
+
+# ---- PATH ----
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/share/nvim/mason/bin:$PATH"
+
+# ---- Bat (colores siempre) ----
+export BAT_OPTS="--color=always"
