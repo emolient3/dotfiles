@@ -84,17 +84,17 @@ map p pastefile
 # Ir a home
 map gh cd ~
 # Ir a descargas
-map gd cd "/mnt/c/Users/USUARIO/Mis documentos/"
+map gd cd $WIN_DOWNLOADS
 # Ir a documentos
 map gc cd ~/.config
 #Ir a .local bin
 map gb cd ~/.local/bin
 #Ir a wallpaper
-map gw cd ~/wallpapers
+map gw cd $WIN_PICTURES
 # SERVER
-map gs cd /srv/NAS/
+map gs cd $LF_DRIVE
 #Ir a Dektop
-map ge cd /mnt/c/Users/USUARIO/Desktop
+map ge cd $WIN_DESKTOP
 # --- MOVERSE ENTRE MARCAS ---
 #mark a ~/Descargas
 #mark b ~/Documentos

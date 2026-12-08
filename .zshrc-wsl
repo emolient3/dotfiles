@@ -37,6 +37,38 @@ alias z="source $HOME/.local/bin/fzf_dirs.sh"
 # ---- Colores globales de fzf (igual que Arch) ----
 export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --color=fg:#c5c8c6,hl:#81a2be,fg+:#f8f8f2,bg+:#282a36,hl+:#8be9fd,info:#bd93f9,prompt:#50fa7b,pointer:#ff79c6,marker:#ffb86c,spinner:#ff5555"
 
+# ---- Rutas dinámicas de Windows (funcionan en cualquier máquina WSL) ----
+# Resuelve el perfil de Windows real (no hardcodea usuario) y carpetas
+# especiales (Downloads/Desktop/Documents/Pictures) aunque estén en OneDrive.
+# Se usa desde lf (vía variables) y desde scripts.
+
+# Perfil de Windows (ej: /mnt/c/Users/farid  o  /mnt/c/Users/cali)
+export WIN_USERPROFILE="$(wslpath "$(cmd.exe /c echo %USERPROFILE% 2>/dev/null | tr -d '\r')" 2>/dev/null)"
+: "${WIN_USERPROFILE:=$HOME}"
+
+# Downloads (siempre en %USERPROFILE%\Downloads)
+export WIN_DOWNLOADS="${WIN_USERPROFILE}/Downloads"
+
+# Carpetas especiales con [Environment]::GetFolderPath → respeta OneDrive
+export WIN_DESKTOP="$(wslpath "$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" 2>/dev/null | tr -d '\r')" 2>/dev/null)"
+: "${WIN_DESKTOP:=${WIN_USERPROFILE}/Desktop}"
+
+export WIN_DOCUMENTS="$(wslpath "$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('MyDocuments')" 2>/dev/null | tr -d '\r')" 2>/dev/null)"
+: "${WIN_DOCUMENTS:=${WIN_USERPROFILE}/Documents}"
+
+export WIN_PICTURES="$(wslpath "$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('MyPictures')" 2>/dev/null | tr -d '\r')" 2>/dev/null)"
+: "${WIN_PICTURES:=${WIN_USERPROFILE}/Pictures}"
+
+# Unidad de datos: disco virtual Z: si existe, si no NAS (/srv/NAS), si no el perfil
+if [ -d /mnt/z ]; then
+  export LF_DRIVE="/mnt/z"
+elif [ -d /srv/NAS ]; then
+  export LF_DRIVE="/srv/NAS"
+else
+  export LF_DRIVE="$WIN_USERPROFILE"
+fi
+
+
 # ---- lf: configuración para moverte por Windows (NO TOCAR) ----
 # La config está en ~/.config/lf/lfrc
 lfcd() {
