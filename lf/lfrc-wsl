@@ -81,20 +81,32 @@ map p pastefile
 
 
 # --- NAVEGACIÓN RÁPIDA ---
+# Rutas de Windows de forma generalizada (sirven en cualquier PC): lf NO
+# expande variables tipo $WIN_DOWNLOADS dentro de 'map', por eso se definen
+# comandos que le piden a lf cambiar de carpeta con 'lf -remote'. Las rutas
+# vienen de ~/.zshrc (.zshrc-wsl), que las resuelve sin hardcodear usuario.
+cmd win-downloads &\lf -remote "send $id cd \"$WIN_DOWNLOADS\""
+cmd win-documents &\lf -remote "send $id cd \"$WIN_DOCUMENTS\""
+cmd win-pictures  &\lf -remote "send $id cd \"$WIN_PICTURES\""
+cmd win-desktop   &\lf -remote "send $id cd \"$WIN_DESKTOP\""
+cmd win-drive     &\lf -remote "send $id cd \"$LF_DRIVE\""
+
 # Ir a home
 map gh cd ~
-# Ir a descargas
-map gd cd $WIN_DOWNLOADS
-# Ir a documentos
+# Ir a descargas de Windows
+map gd win-downloads
+# Ir a documentos de Windows
+map gD win-documents
+# Ir a configuración
 map gc cd ~/.config
-#Ir a .local bin
+# Ir a .local/bin
 map gb cd ~/.local/bin
-#Ir a wallpaper
-map gw cd $WIN_PICTURES
-# SERVER
-map gs cd $LF_DRIVE
-#Ir a Dektop
-map ge cd $WIN_DESKTOP
+# Ir a imágenes (wallpaper) de Windows
+map gw win-pictures
+# Ir a disco de datos / servidor
+map gs win-drive
+# Ir a escritorio de Windows
+map ge win-desktop
 # --- MOVERSE ENTRE MARCAS ---
 #mark a ~/Descargas
 #mark b ~/Documentos
@@ -147,7 +159,9 @@ fi
 
 
 set shell zsh
-set shellopts '-ic'
+# '+m' desactiva el job-control (monitor) de zsh: sin esto, los comandos
+# en segundo plano (&) se congelan al cargar ~/.zshrc (stop por SIGTTOU)
+set shellopts '-ic:+m'
 
 cmd preview %{ eza --icons --color=always --tree $1 | head -100 }
 
