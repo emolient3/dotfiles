@@ -66,8 +66,8 @@ return {
 	use_fancy_tab_bar = false,
 	adjust_window_size_when_changing_font_size = false,
 
-	-- 🚀 Iniciar directamente en PowerShell
-	default_prog = { "powershell.exe" },
+	-- 🚀 Iniciar directamente en WSL (Ubuntu + zsh)
+	default_prog = { "wsl.exe", "-d", "Ubuntu", "--cd", "~", "--", "zsh" },
 
 	-- 📋 Menú de shells (Ctrl+Shift+L)
 	launch_menu = {
