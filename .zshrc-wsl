@@ -1,13 +1,6 @@
 # ============================================================================
 #  .zshrc — WSL (PC y laptop) · adaptado desde el repo dotfiles (Arch)
 #  Fuente de verdad: ~/dotfiles/.zshrc
-#
-#  ADAPTACIÓN LOCAL (esta WSL):
-#  - Lo que falta instalar o no funciona queda COMENTADO con el comando
-#    para activarlo.
-#  - Ya instalado y funcionando: oh-my-zsh, powerlevel10k (+ ~/.p10k.zsh),
-#    zsh-autosuggestions, zsh-syntax-highlighting (activo: colores al escribir),
-#    fd (fdfind), nvim, zellij, eza, fzf y bat (binario `batcat` + alias `bat`).
 # ============================================================================
 
 # ---- Powerlevel10k: instant prompt (solo si p10k está instalado) ----
@@ -21,9 +14,8 @@ export VIRTUAL_ENV_DISABLE_PROMPT=0
 ZSH_THEME="powerlevel10k/powerlevel10k"
 
 # ---- Plugins (git) ----
-# zsh-autosuggestions está como paquete del sistema y se carga abajo.
-# zsh-syntax-highlighting también está instalado (paquete del sistema);
-# si lo quieres activar aquí: plugins=(git zsh-syntax-highlighting)
+# zsh-autosuggestions y zsh-syntax-highlighting están como paquetes del sistema
+# y se cargan más abajo (syntax-highlighting debe ir al final del .zshrc).
 plugins=(git)
 
 source $ZSH/oh-my-zsh.sh
@@ -38,9 +30,8 @@ typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 # ---- Búsqueda de directorios con fzf (z) ----
-# ⚠️ NO FUNCIONA: el script ~/.local/bin/fzf_dirs.sh no existe
-#    (no viene en el repo emolient3/dotfiles). Descomenta cuando lo tengas.
-# alias z="source $HOME/.local/bin/fzf_dirs.sh"
+# Usa el script del repo: ~/.local/bin/fzf_dirs.sh
+alias z="source $HOME/.local/bin/fzf_dirs.sh"
 
 # ---- Colores globales de fzf (igual que Arch) ----
 export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --color=fg:#c5c8c6,hl:#81a2be,fg+:#f8f8f2,bg+:#282a36,hl+:#8be9fd,info:#bd93f9,prompt:#50fa7b,pointer:#ff79c6,marker:#ffb86c,spinner:#ff5555"
@@ -78,26 +69,28 @@ fi
 
 
 # ---- lf: configuración para moverte por Windows (NO TOCAR) ----
-# ⚠️ FALTA INSTALAR: lf  →  sudo apt install lf
-# La config del repo está en ~/dotfiles/lf/lfrc-wsl (se enlaza a ~/.config/lf/lfrc)
-# lfcd() {
-#     tmp="$(mktemp)"
-#     command lf -last-dir-path="$tmp" "$@"
-#     if [ -f "$tmp" ]; then
-#         dir="$(cat "$tmp")"
-#         rm -f "$tmp"
-#         if [ -d "$dir" ] && [ "$dir" != "$(pwd)" ]; then
-#             cd "$dir"
-#         fi
-#     fi
-# }
-# alias lf='lfcd'
+# La config está en ~/.config/lf/lfrc
+lfcd() {
+    tmp="$(mktemp)"
+    command lf -last-dir-path="$tmp" "$@"
+    if [ -f "$tmp" ]; then
+        dir="$(cat "$tmp")"
+        rm -f "$tmp"
+        if [ -d "$dir" ] && [ "$dir" != "$(pwd)" ]; then
+            cd "$dir"
+        fi
+    fi
+}
+alias lf='lfcd'
 
 # ---- Alias de eza (agrupar directorios primero, como Arch) ----
 alias ls='eza --icons --group-directories-first'
 alias ll='eza -l --icons --group-directories-first --color=always'
 alias la='eza -la --icons --group-directories-first --color=always'
 alias fd=fdfind
+# alias
+alias fzfbat='fzf --preview="bat --theme=gruvbox-dark --color=always {}"'
+alias fzfnvim='nvim $(fzf --preview="bat --theme=gruvbox-dark --color=always {}")'
 
 # ---- Aceptar autosugestión con espacio ----
 bindkey '^ ' autosuggest-accept
@@ -109,18 +102,69 @@ export PATH="$HOME/.local/share/nvim/mason/bin:$PATH"
 
 # ---- Bat (colores siempre) ----
 export BAT_OPTS="--color=always"
-# En Ubuntu el binario se llama `batcat`; este alias lo expone como `bat`
-alias bat='batcat'
+export PATH="$PATH:/snap/bin"
 
-# ---- zsh-syntax-highlighting: colores al escribir ----
-# Comandos, sudo, rutas, archivos, directorios, errores… Debe cargarse al
-# final, después de oh-my-zsh y zsh-autosuggestions.
-ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets cursor)
-source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# ---- zsh-syntax-highlighting: colores al escribir (paleta Catppuccin Mocha) ----
+# Paquete del sistema: /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# Se carga al final del .zshrc (después de oh-my-zsh, p10k y los bindkey)
+# para que todos los widgets de ZLE ya existan.
+if [[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+  ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
+  source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi
 
-# Colores de los tokens (se leen en cada pulsación; pueden ir tras el source)
-ZSH_HIGHLIGHT_STYLES[precommand]='fg=magenta,bold'       # sudo, exec, command…
-ZSH_HIGHLIGHT_STYLES[path]='fg=cyan'                     # rutas y archivos
-ZSH_HIGHLIGHT_STYLES[autodirectory]='fg=blue,bold'       # directorio en posición de comando
-ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=blue'     # opciones tipo -x
-ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=blue'     # opciones tipo --xx
+typeset -gA ZSH_HIGHLIGHT_STYLES
+
+# Comandos, modificadores y palabras clave
+ZSH_HIGHLIGHT_STYLES[command]='fg=#a6e3a1,bold'            # comandos externos (ls, nvim, eza…)
+ZSH_HIGHLIGHT_STYLES[hashed-command]='fg=#a6e3a1,bold'
+ZSH_HIGHLIGHT_STYLES[arg0]='fg=#a6e3a1,bold'
+ZSH_HIGHLIGHT_STYLES[precommand]='fg=#f38ba8,bold'         # sudo, env, command, noglob, exec…
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=#89dceb,bold'            # cd, echo, source, alias…
+ZSH_HIGHLIGHT_STYLES[function]='fg=#89b4fa,bold'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=#cba6f7,bold'
+ZSH_HIGHLIGHT_STYLES[suffix-alias]='fg=#cba6f7,underline'
+ZSH_HIGHLIGHT_STYLES[global-alias]='fg=#cba6f7,bold'
+ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#cba6f7,bold'      # if, for, do, done…
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#f38ba8,bold,underline'
+ZSH_HIGHLIGHT_STYLES[commandseparator]='fg=#fab387,bold'   # ; && || |
+
+# Rutas, archivos y directorios existentes
+ZSH_HIGHLIGHT_STYLES[path]='fg=#74c7ec,underline'
+ZSH_HIGHLIGHT_STYLES[path_pathseparator]='fg=#89b4fa'
+ZSH_HIGHLIGHT_STYLES[path_prefix]='fg=#74c7ec,underline'
+ZSH_HIGHLIGHT_STYLES[path_prefix_pathseparator]='fg=#89b4fa'
+ZSH_HIGHLIGHT_STYLES[autodirectory]='fg=#74c7ec,underline'
+
+# Opciones, cadenas, redirecciones y variables
+ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=#fab387'
+ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=#fab387'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#f9e2af'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#f9e2af'
+ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument]='fg=#f9e2af'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument-unclosed]='fg=#f38ba8'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument-unclosed]='fg=#f38ba8'
+ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument-unclosed]='fg=#f38ba8'
+ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]='fg=#94e2d5'
+ZSH_HIGHLIGHT_STYLES[back-double-quoted-argument]='fg=#94e2d5'
+ZSH_HIGHLIGHT_STYLES[back-dollar-quoted-argument]='fg=#94e2d5'
+ZSH_HIGHLIGHT_STYLES[back-quoted-argument]='fg=#f9e2af'
+ZSH_HIGHLIGHT_STYLES[redirection]='fg=#fab387,bold'
+ZSH_HIGHLIGHT_STYLES[assign]='fg=#94e2d5'
+ZSH_HIGHLIGHT_STYLES[globbing]='fg=#cba6f7'
+ZSH_HIGHLIGHT_STYLES[history-expansion]='fg=#cba6f7'
+ZSH_HIGHLIGHT_STYLES[command-substitution-delimiter]='fg=#f5c2e7,bold'
+ZSH_HIGHLIGHT_STYLES[process-substitution-delimiter]='fg=#f5c2e7,bold'
+ZSH_HIGHLIGHT_STYLES[back-quoted-argument-delimiter]='fg=#f5c2e7,bold'
+ZSH_HIGHLIGHT_STYLES[comment]='fg=#7f849c,italic'
+ZSH_HIGHLIGHT_STYLES[numeric-fd]='fg=#fab387'
+ZSH_HIGHLIGHT_STYLES[named-fd]='fg=#fab387'
+
+# Llaves y paréntesis (highlighter "brackets")
+ZSH_HIGHLIGHT_STYLES[bracket-error]='fg=#f38ba8,bold,underline'
+ZSH_HIGHLIGHT_STYLES[bracket-level-1]='fg=#89b4fa,bold'
+ZSH_HIGHLIGHT_STYLES[bracket-level-2]='fg=#a6e3a1,bold'
+ZSH_HIGHLIGHT_STYLES[bracket-level-3]='fg=#cba6f7,bold'
+ZSH_HIGHLIGHT_STYLES[bracket-level-4]='fg=#f9e2af,bold'
+ZSH_HIGHLIGHT_STYLES[bracket-level-5]='fg=#94e2d5,bold'
+ZSH_HIGHLIGHT_STYLES[cursor-matchingbracket]='fg=#1e1e2e,bg=#f9e2af,bold'
