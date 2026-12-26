@@ -77,6 +77,7 @@ ln -s ~/dotfiles/nvim ~/.config/nvim
 ln -sf ~/dotfiles/nvim ~/.config/nvim
 ln -sf ~/dotfiles/.zshrc ~/.zshrc
 ln -sf ~/dotfiles/lf/lfrc ~/.config/lf/lfrc
+ln -sf ~/dotfiles/lf/icons ~/.config/lf/icons
 ```
 
 ### WSL (PC y laptop)
@@ -85,6 +86,7 @@ ln -sf ~/dotfiles/lf/lfrc ~/.config/lf/lfrc
 ln -sf ~/dotfiles/nvim ~/.config/nvim
 ln -sf ~/dotfiles/.zshrc-wsl ~/.zshrc
 ln -sf ~/dotfiles/lf/lfrc-wsl ~/.config/lf/lfrc
+ln -sf ~/dotfiles/lf/icons ~/.config/lf/icons
 ```
 
 | Origen | Destino |
@@ -94,6 +96,7 @@ ln -sf ~/dotfiles/lf/lfrc-wsl ~/.config/lf/lfrc
 | `~/dotfiles/.zshrc-wsl` | `~/.zshrc` *(WSL)* |
 | `~/dotfiles/lf/lfrc` | `~/.config/lf/lfrc` *(Arch)* |
 | `~/dotfiles/lf/lfrc-wsl` | `~/.config/lf/lfrc` *(WSL)* |
+| `~/dotfiles/lf/icons` | `~/.config/lf/icons` |
 
 ### 🔤 Fuentes
 | Paquete | Descripción |

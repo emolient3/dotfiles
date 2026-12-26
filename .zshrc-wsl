@@ -29,10 +29,6 @@ typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
 # To customize prompt, run `p10k configure` o edita ~/.p10k.zsh
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-# ---- Búsqueda de directorios con fzf (z) ----
-# Usa el script del repo: ~/.local/bin/fzf_dirs.sh
-alias z="source $HOME/.local/bin/fzf_dirs.sh"
-
 # ---- Colores globales de fzf (igual que Arch) ----
 export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --color=fg:#c5c8c6,hl:#81a2be,fg+:#f8f8f2,bg+:#282a36,hl+:#8be9fd,info:#bd93f9,prompt:#50fa7b,pointer:#ff79c6,marker:#ffb86c,spinner:#ff5555"
 
@@ -104,6 +100,9 @@ export PATH="$HOME/.local/share/nvim/mason/bin:$PATH"
 export BAT_OPTS="--color=always"
 export PATH="$PATH:/snap/bin"
 
+# ---- zoxide (navegación rápida de directorios) ----
+eval "$(zoxide init zsh)"
+
 # ---- zsh-syntax-highlighting: colores al escribir (paleta Catppuccin Mocha) ----
 # Paquete del sistema: /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 # Se carga al final del .zshrc (después de oh-my-zsh, p10k y los bindkey)
@@ -168,3 +167,4 @@ ZSH_HIGHLIGHT_STYLES[bracket-level-3]='fg=#cba6f7,bold'
 ZSH_HIGHLIGHT_STYLES[bracket-level-4]='fg=#f9e2af,bold'
 ZSH_HIGHLIGHT_STYLES[bracket-level-5]='fg=#94e2d5,bold'
 ZSH_HIGHLIGHT_STYLES[cursor-matchingbracket]='fg=#1e1e2e,bg=#f9e2af,bold'
+export PATH="$HOME/.opencode/bin:$PATH"
